@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Tendenze Tattoo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tendenze">
+<meta name="theme-color" content="#111012">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#111012;color:#f3efe8;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+#m{max-width:320px}.e{color:#ff7a7a}button{margin-top:14px;font:inherit;padding:10px 18px;border-radius:12px;border:0;background:#d8b15f;color:#111}
+</style>
+</head>
+<body>
+<div id="m">Caricamento…</div>
+<script>
+/*
+ * Gestionale Tendenze Tattoo - app dello staff.
+ * Questa pagina NON va aggiornata quando cambia il gestionale: scarica ogni volta l'interfaccia aggiornata da Google.
+ * Il collegamento si fa una volta con il link  .../app/?s=ID_DEPLOYMENT  (resta salvato sul telefono).
+ */
+(function () {
+  var ID_FISSO = ''; // facoltativo: incolla qui l'ID del deployment per non dover usare il link con ?s=
+  var box = document.getElementById('m');
+  function errore(t) {
+    box.innerHTML = '<p class="e">' + t + '</p><button onclick="location.reload()">Riprova</button>';
+  }
+  var s = null;
+  try {
+    var q = new URLSearchParams(location.search).get('s');
+    if (q) { localStorage.setItem('tt_deploy', q); history.replaceState(null, '', location.pathname); }
+    s = q || localStorage.getItem('tt_deploy');
+  } catch (e) { }
+  s = s || ID_FISSO;
+  if (!s || !/^[A-Za-z0-9_-]{20,}$/.test(s)) { errore('Link incompleto: apri il link completo che ti ha mandato lo studio.'); return; }
+  var API = 'https://script.google.com/macros/s/' + s + '/exec';
+  fetch(API + '?ui=1', { credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+    .then(function (h) {
+      if (h.indexOf('<html') === -1) throw new Error();
+      window.TT_API = API;
+      h = h.replace('<head>', '<head><script>window.TT_API=' + JSON.stringify(API) + ';<\/script>');
+      document.open(); document.write(h); document.close();
+    })
+    .catch(function () { errore('Non riesco a collegarmi al gestionale. Controlla la connessione e riprova.'); });
+})();
+</script>
+</body>
+</html>
