@@ -21,18 +21,14 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#11101
  * Il collegamento si fa una volta con il link  .../app/?s=ID_DEPLOYMENT  (resta salvato sul telefono).
  */
 (function () {
-  var ID_FISSO = 'AKfycbyuOgGRtDH0O7py4cUdBmd_-dawcFYIt8TRJGTHSaXK1KWqUv2zzvlGpxYn9qQguJDyNQ'; // ID del deployment del gestionale
+  var ID_FISSO = 'AKfycbynXK3sMnizAreXgYTiUf2fqiAtNEHyxn00YXWrB6Jo8_6ZDGiAA9T9KzDtzQINsTHNDQ';
+  var ID_VECCHI = ['AKfycbyuOgGRtDH0O7py4cUdBmd_-dawcFYIt8TRJGTHSaXK1KWqUv2zzvlGpxYn9qQguJDyNQ']; // ID del deployment del gestionale
   var box = document.getElementById('m');
   function errore(t) {
     box.innerHTML = '<p class="e">' + t + '</p><button onclick="location.reload()">Riprova</button>';
   }
-  var s = null;
-  try {
-    var q = new URLSearchParams(location.search).get('s');
-    if (q) localStorage.setItem('tt_deploy', q);
-    s = q || localStorage.getItem('tt_deploy');
-  } catch (e) { }
-  s = s || ID_FISSO;
+  var s = ID_FISSO; // l'indirizzo fisso vince sempre: un vecchio indirizzo salvato nel telefono non viene più usato
+  try { localStorage.removeItem('tt_deploy'); } catch (e) { }
   if (!s || !/^[A-Za-z0-9_-]{20,}$/.test(s)) { errore('Link incompleto: apri il link completo che ti ha mandato lo studio.'); return; }
   var API = 'https://script.google.com/macros/s/' + s + '/exec';
   fetch(API + '?ui=1', { credentials: 'omit' })
